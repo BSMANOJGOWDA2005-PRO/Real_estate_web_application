@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container" style="padding: 40px 20px;">
+    <div class="details-card">
+        <div class="details-image" style="display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory;">
+            {% if property[5] %}
+            <img src="{{ url_for('static', filename='uploads/' + property[5]) }}" alt="{{ property[1] }}" style="min-width: 100%; scroll-snap-align: center;">
+            {% elif property[6] == 'Commercial' %}
+            <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="Commercial Property" style="min-width: 100%;">
+            {% elif property[6] == 'Land' %}
+            <img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="Land Property" style="min-width: 100%;">
+            {% else %}
+            <img src="https://images.unsplash.com/photo-1564013799919-ab600027ffc6?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="Property Image" style="min-width: 100%;">
+            {% endif %}
+            
+            {% for img in additional_images %}
+            <img src="{{ url_for('static', filename='uploads/' + img[2]) }}" alt="Gallery Image" style="min-width: 100%; scroll-snap-align: center;">
+            {% endfor %}
+        </div>
+        <div class="details-content">
+            <div class="details-header">
+                <h2>{{ property[1] }}</h2>
+                <div class="price-badge">₹{{ "{:,}".format(property[3] if property[3] is not none else 0) }}</div>
+            </div>
+
+            <div class="location-badge">
+                📍 {{ property[2] }}
+            </div>
+            {% if property[6] %}
+            <div class="location-badge" style="background: #fdf2f8; color: #db2777; margin-left: 10px;">
+                🏷️ {{ property[6] }}
+            </div>
+            {% endif %}
+
+            <a href="{% if property|length > 8 and property[8] %}{{ property[8] }}{% else %}https://www.google.com/maps/search/?api=1&query={{ property[2] | urlencode }}{% endif %}" target="_blank" class="location-badge"
+                style="background: #e0f2fe; color: #0284c7; margin-left: 10px; text-decoration: none;">
+                🗺️ View on Map
+            </a>
+
+            <div class="description-box">
+                <h4>Description</h4>
+                <p>{{ property[4] }}</p>
+            </div>
+
+            <div class="action-buttons">
+                <a href="{{ url_for('index') }}" class="btn-back">← Back to Listings</a>
+                
+                {% if session.get('role') == 'user' %}
+                <a href="{{ url_for('save_property', property_id=property[0]) }}"
+                    class="btn-box btn-heart {% if is_saved %}is-saved{% endif %}">
+                    ❤️ Save Property
+                </a>
+                <a href="{{ url_for('book_property', property_id=property[0]) }}" class="btn-contact" style="text-decoration: none; display: inline-block; text-align: center;">Book Now</a>
+                {% else %}
+                <button class="btn-contact" disabled style="opacity: 0.5; background: #94a3b8; cursor: not-allowed;">Book Now (Users Only)</button>
+                {% endif %}
+
+                {% if session.get('role') == 'admin' %}
+                <a href="{{ url_for('edit_property', id=property[0]) }}" class="btn-box">
+                    ✏️ Edit Property
+                </a>
+                <a href="{{ url_for('delete_property', id=property[0]) }}" class="btn-box btn-danger"
+                    onclick="return confirm('Are you sure you want to delete this property?')">
+                    🗑️ Delete Property
+                </a>
+                {% endif %}
+                
+                <button class="btn-contact" style="background:#4b5563;">Contact Agent</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .details-card {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .details-image {
+        height: 400px;
+        background: #e2e8f0;
+    }
+
+    .details-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .details-content {
+        padding: 40px;
+    }
+
+    .details-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .details-header h2 {
+        font-size: 2.5rem;
+        margin: 0;
+        color: #1e293b;
+        flex: 1;
+    }
+
+    .price-badge {
+        background: #1e293b;
+        color: white;
+        padding: 12px 24px;
+        border-radius: 12px;
+        font-size: 1.5rem;
+        font-weight: 700;
+    }
+
+    .location-badge {
+        display: inline-block;
+        background: #eff6ff;
+        color: #3b82f6;
+        padding: 8px 16px;
+        border-radius: 50px;
+        font-weight: 600;
+        margin-bottom: 30px;
+    }
+
+    .description-box {
+        margin-bottom: 40px;
+    }
+
+    .description-box h4 {
+        margin-top: 0;
+        margin-bottom: 15px;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-size: 0.9rem;
+    }
+
+    .description-box p {
+        font-size: 1.1rem;
+        line-height: 1.8;
+        color: #334155;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        border-top: 1px solid #f1f5f9;
+        padding-top: 30px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .btn-back {
+        padding: 12px 24px;
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+        text-decoration: none;
+        color: #64748b;
+        font-weight: 600;
+        transition: all 0.2s;
+    }
+
+    .btn-back:hover {
+        border-color: #cbd5e1;
+        color: #1e293b;
+    }
+
+    .btn-box {
+        padding: 12px 20px;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        text-decoration: none;
+        color: #1e293b;
+        font-weight: 600;
+        font-size: 0.95rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        background: #f8fafc;
+        /* Dark white / Premium off-white */
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .btn-box:hover {
+        background: #f1f5f9;
+        border-color: #cbd5e1;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-danger {
+        color: #ef4444;
+        border-color: #fecaca;
+    }
+
+    .btn-danger:hover {
+        background: #fef2f2;
+        border-color: #ef4444;
+    }
+
+    .btn-contact {
+        padding: 13px 30px;
+        background: #3b82f6;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s;
+        font-size: 1rem;
+        box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2);
+    }
+
+    .btn-contact:hover {
+        background: #2563eb;
+        box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.3);
+    }
+
+    .btn-heart.is-saved {
+        background: #fef2f2;
+        border-color: #fecaca;
+    }
+</style>
+{% endblock %}

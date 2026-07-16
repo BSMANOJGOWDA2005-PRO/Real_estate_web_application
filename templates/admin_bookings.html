@@ -1,0 +1,373 @@
+{% extends "base.html" %}
+
+{% block navbar %}
+<!-- Hiding default navbar for dashboard style -->
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <span class="logo-icon">🏠</span>
+            <span class="logo-text">Admin Panel</span>
+        </div>
+
+        <nav class="sidebar-menu">
+            <a href="{{ url_for('dashboard') }}" class="menu-item">
+                <span class="icon">📊</span> My Properties
+            </a>
+            <a href="{{ url_for('admin_bookings') }}" class="menu-item active">
+                <span class="icon">📅</span> Booking Requests
+            </a>
+            <a href="{{ url_for('admin_messages') }}" class="menu-item">
+                <span class="icon">✉️</span> User Messages
+            </a>
+            <a href="{{ url_for('index') }}" class="menu-item">
+                <span class="icon">🏢</span> View Site
+            </a>
+        </nav>
+
+        <a href="{{ url_for('logout') }}" class="menu-item logout">
+            <span class="icon">🚪</span> Logout
+        </a>
+    </div>
+
+    <div class="main-content">
+        <header class="top-header">
+            <h1>Booking Requests</h1>
+            <div class="header-actions">
+                <div class="user-profile-icon">
+                    <span>{{ user.username[0].upper() }}</span>
+                </div>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-messages" style="margin-bottom: 20px;">
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}" style="padding: 12px 16px; border-radius: 8px; font-size: 0.95rem; margin-bottom: 10px; background-color: {% if category=='success' %}#dcfce7{% else %}#fee2e2{% endif %}; color: {% if category=='success' %}#15803d{% else %}#b91c1c{% endif %}; border: 1px solid {% if category=='success' %}#bbf7d0{% else %}#fecaca{% endif %};">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <div class="dashboard-grid" style="display: block;">
+            <div class="card listings-card">
+                <div class="card-header">
+                    <h3>Booking Request Queue</h3>
+                </div>
+                <div class="card-body">
+                    <div class="property-table-container">
+                        <table class="property-table">
+                            <thead>
+                                <tr>
+                                    <th>User Details</th>
+                                    <th>Property Details</th>
+                                    <th>Booking Date</th>
+                                    <th>Status</th>
+                                    <th style="text-align: right;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for req in bookings %}
+                                <tr>
+                                    <td>
+                                        <div class="user-info-cell">
+                                            <strong>{{ req.user_full_name }}</strong>
+                                            <div class="subtext">✉️ <a href="mailto:{{ req.email_id }}">{{ req.email_id }}</a></div>
+                                            <div class="subtext">📞 {{ req.phone_number }}</div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="property-info-cell">
+                                            <strong>{{ req.property_name }}</strong>
+                                            <div class="subtext">📍 {{ req.property_location or 'N/A' }}</div>
+                                            <div class="subtext">#ID: {{ req.property_id }}</div>
+                                        </div>
+                                    </td>
+                                    <td style="white-space: nowrap; color: #64748b;">
+                                        {{ req.booking_date[:10] }} <span style="font-size: 0.8rem; display: block;">{{ req.booking_date[11:16] }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="status-badge {% if req.status == 'Approved' %}status-approved{% elif req.status == 'Rejected' %}status-rejected{% else %}status-pending{% endif %}">
+                                            {{ req.status }}
+                                        </span>
+                                    </td>
+                                    <td style="text-align: right;">
+                                        {% if req.status == 'Pending' %}
+                                        <div class="action-btn-group" style="justify-content: flex-end;">
+                                            <a href="{{ url_for('approve_booking', booking_id=req.id) }}" class="btn-action approve-btn" onclick="return confirm('Are you sure you want to APPROVE this booking request?')">Approve</a>
+                                            <a href="{{ url_for('reject_booking', booking_id=req.id) }}" class="btn-action reject-btn" onclick="return confirm('Are you sure you want to REJECT this booking request?')">Reject</a>
+                                        </div>
+                                        {% else %}
+                                        <span style="color: #94a3b8; font-size: 0.9rem; font-style: italic;">Processed</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="5" style="text-align: center; padding: 40px; color: #64748b;">
+                                        <div style="font-size: 2.5rem; margin-bottom: 10px;">📅</div>
+                                        No booking requests found.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    :root {
+        --sidebar-bg: #1e293b;
+        --sidebar-text: #ffffff;
+        --bg-color: #f8fafc;
+        --card-bg: #ffffff;
+    }
+
+    body {
+        margin: 0;
+        background-color: var(--bg-color);
+        font-family: 'Inter', sans-serif;
+    }
+
+    .dashboard-wrapper {
+        display: flex;
+        min-height: 100vh;
+    }
+
+    .sidebar {
+        width: 250px;
+        background-color: var(--sidebar-bg);
+        color: var(--sidebar-text);
+        display: flex;
+        flex-direction: column;
+        padding: 20px;
+        flex-shrink: 0;
+    }
+
+    .sidebar-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 40px;
+        font-size: 1.2rem;
+        font-weight: 700;
+    }
+
+    .sidebar-menu {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        flex: 1;
+    }
+
+    .menu-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 15px;
+        color: rgba(255, 255, 255, 0.7);
+        text-decoration: none;
+        border-radius: 8px;
+        transition: all 0.2s;
+    }
+
+    .menu-item:hover,
+    .menu-item.active {
+        background-color: rgba(255, 255, 255, 0.1);
+        color: white;
+    }
+
+    .menu-item.logout {
+        margin-top: auto;
+        color: #ffa5a5;
+    }
+
+    .main-content {
+        flex: 1;
+        padding: 30px;
+        overflow-y: auto;
+    }
+
+    .top-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+
+    .top-header h1 {
+        margin: 0;
+        font-size: 1.8rem;
+        color: #1f2937;
+    }
+
+    .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .user-profile-icon {
+        width: 35px;
+        height: 35px;
+        background-color: #2563eb;
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+    }
+
+    .card {
+        background: var(--card-bg);
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        border: 1px solid #f1f5f9;
+    }
+
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        border-bottom: 1px solid #f3f4f6;
+        padding-bottom: 10px;
+    }
+
+    .card-header h3 {
+        margin: 0;
+        font-size: 1.1rem;
+        color: #374151;
+    }
+
+    .property-table-container {
+        overflow-x: auto;
+    }
+
+    .property-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .property-table th,
+    .property-table td {
+        padding: 16px;
+        text-align: left;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .property-table th {
+        color: #64748b;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        background-color: #f8fafc;
+    }
+
+    .property-table td {
+        color: #334155;
+        vertical-align: middle;
+    }
+
+    .user-info-cell, .property-info-cell {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .user-info-cell strong, .property-info-cell strong {
+        color: #1e293b;
+        font-size: 0.95rem;
+    }
+
+    .subtext {
+        font-size: 0.82rem;
+        color: #64748b;
+    }
+
+    .subtext a {
+        color: #2563eb;
+        text-decoration: none;
+    }
+
+    .subtext a:hover {
+        text-decoration: underline;
+    }
+
+    .action-btn-group {
+        display: flex;
+        gap: 8px;
+    }
+
+    .btn-action {
+        padding: 8px 14px;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+
+    .approve-btn {
+        background: #dcfce7;
+        color: #166534;
+        border: 1px solid #bbf7d0;
+    }
+
+    .approve-btn:hover {
+        background: #bbf7d0;
+        color: #14532d;
+        transform: translateY(-1px);
+    }
+
+    .reject-btn {
+        background: #fee2e2;
+        color: #991b1b;
+        border: 1px solid #fecaca;
+    }
+
+    .reject-btn:hover {
+        background: #fecaca;
+        color: #7f1d1d;
+        transform: translateY(-1px);
+    }
+
+    /* Badges */
+    .status-badge {
+        font-size: 0.8rem;
+        font-weight: 600;
+        padding: 5px 12px;
+        border-radius: 50px;
+        display: inline-block;
+    }
+
+    .status-pending {
+        background: #fef9c3;
+        color: #854d0e;
+        border: 1px solid #fef08a;
+    }
+
+    .status-approved {
+        background: #dcfce7;
+        color: #166534;
+        border: 1px solid #bbf7d0;
+    }
+
+    .status-rejected {
+        background: #fee2e2;
+        color: #991b1b;
+        border: 1px solid #fecaca;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="contact-header">
+    <div class="container">
+        <h1>Contact Us</h1>
+        <p>We'd love to hear from you. Reach out to us for any inquiries.</p>
+    </div>
+</div>
+
+<div class="container" style="padding: 60px 20px;">
+    <div class="contact-grid">
+        <div class="contact-info">
+            <div class="info-card">
+                <h3>📍 Visit Us</h3>
+                <p>
+                    UrbanCrest Estates,<br>
+                    Bangalore, Karnataka 560001
+                </p>
+            </div>
+            <div class="info-card">
+                <h3>📞 Call Us</h3>
+                <p>+91 9900400849<br>+91 8971751923</p>
+            </div>
+            <div class="info-card">
+                <h3>✉️ Email Us</h3>
+                <p>info@urbancrestestates.com<br>support@urbancrestestates.com</p>
+            </div>
+        </div>
+
+        <div class="contact-form-card">
+            <h2>Send us a Message</h2>
+            
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert" style="background-color: #d1fae5; color: #065f46; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #a7f3d0;">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form action="{{ url_for('contact') }}" method="POST">
+                <div class="form-group">
+                    <label>Your Name</label>
+                    <input type="text" name="name" class="form-control" placeholder="John Doe" required>
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" name="email" class="form-control" placeholder="john@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Subject</label>
+                    <input type="text" name="subject" class="form-control" placeholder="Inquiry about property..." required>
+                </div>
+                <div class="form-group">
+                    <label>Message</label>
+                    <textarea name="message" class="form-control" rows="5" placeholder="How can we help you?" required></textarea>
+                </div>
+                <button type="submit" class="submit-btn">Send Message</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .contact-header {
+        background-color: #1e293b;
+        color: white;
+        padding: 80px 20px;
+        text-align: center;
+    }
+
+    .contact-header h1 {
+        font-size: 3rem;
+        margin-bottom: 20px;
+    }
+
+    .contact-header p {
+        font-size: 1.2rem;
+        color: #94a3b8;
+    }
+
+    .contact-grid {
+        display: grid;
+        grid-template-columns: 1fr 1.5fr;
+        gap: 60px;
+    }
+
+    .contact-info {
+        display: flex;
+        flex-direction: column;
+        gap: 30px;
+    }
+
+    .info-card {
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        border: 1px solid #e2e8f0;
+    }
+
+    .info-card h3 {
+        color: #1e293b;
+        margin-top: 0;
+        margin-bottom: 10px;
+        font-size: 1.2rem;
+    }
+
+    .info-card p {
+        color: #64748b;
+        margin: 0;
+        line-height: 1.6;
+    }
+
+    .contact-form-card {
+        background: white;
+        padding: 40px;
+        border-radius: 12px;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+
+    .contact-form-card h2 {
+        margin-top: 0;
+        margin-bottom: 30px;
+        color: #1e293b;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #475569;
+        font-weight: 500;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 12px 16px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: border-color 0.2s;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .submit-btn {
+        background-color: #2563eb;
+        color: white;
+        border: none;
+        padding: 14px 28px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        width: 100%;
+        transition: background-color 0.2s;
+    }
+
+    .submit-btn:hover {
+        background-color: #1d4ed8;
+    }
+
+    @media (max-width: 768px) {
+        .contact-grid {
+            grid-template-columns: 1fr;
+            gap: 40px;
+        }
+    }
+</style>
+{% endblock %}

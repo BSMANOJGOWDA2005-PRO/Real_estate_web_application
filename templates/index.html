@@ -1,0 +1,329 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="hero">
+    <div class="hero-content">
+        <h1>Discover Your Dream Home</h1>
+        <p>Search properties for sale and rent</p>
+        <div class="search-container">
+            <form action="{{ url_for('index') }}" method="GET" class="search-form">
+                <div class="input-group">
+                    <span class="search-icon">📍</span>
+                    <input type="text" name="location" value="{{ request.args.get('location', '') }}"
+                        placeholder="Location" class="search-input">
+                </div>
+                <div class="input-group" style="flex: 0.5;">
+                    <select name="type" class="search-input" style="padding-left: 15px;">
+                        <option value="">Any Type</option>
+                        <option value="House" {% if request.args.get('type') == 'House' %}selected{% endif %}>House</option>
+                        <option value="Apartment" {% if request.args.get('type') == 'Apartment' %}selected{% endif %}>Apartment</option>
+                        <option value="Land" {% if request.args.get('type') == 'Land' %}selected{% endif %}>Land</option>
+                        <option value="Commercial" {% if request.args.get('type') == 'Commercial' %}selected{% endif %}>Commercial</option>
+                    </select>
+                </div>
+                <div class="input-group" style="flex: 0.5;">
+                    <input type="number" name="min_price" value="{{ request.args.get('min_price', '') }}"
+                        placeholder="Min ₹" class="search-input" style="padding-left: 15px;">
+                </div>
+                <div class="input-group" style="flex: 0.5;">
+                    <input type="number" name="max_price" value="{{ request.args.get('max_price', '') }}"
+                        placeholder="Max ₹" class="search-input" style="padding-left: 15px;">
+                </div>
+                <button type="submit" class="search-btn">Search</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="container" style="padding: 40px 20px;">
+    <h2 style="text-align: center; margin-bottom: 40px;">Featured Properties</h2>
+    <div class="property-grid">
+        {% for property in properties %}
+        <div class="property-card">
+            <div class="card-image">
+                {% if property[5] %}
+                <img src="{{ url_for('static', filename='uploads/' + property[5]) }}" alt="{{ property[1] }}">
+                {% elif property[6] == 'Commercial' %}
+                <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Commercial Property">
+                {% elif property[6] == 'Land' %}
+                <img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Land Property">
+                {% else %}
+                <img src="https://images.unsplash.com/photo-1568605114967-8130f3a36994?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                    alt="Property Image">
+                {% endif %}
+                {% if property[6] %}
+                <div class="type-tag"
+                    style="position: absolute; top: 10px; left: 10px; background: rgba(37, 99, 235, 0.9); color: white; padding: 4px 10px; border-radius: 4px; font-size: 0.8rem; font-weight: 600;">
+                    {{ property[6] }}
+                </div>
+                {% endif %}
+                <div class="price-tag">₹{{ "{:,}".format(property[3]) }}</div>
+            </div>
+            <div class="card-content">
+                <div class="card-location">
+                    <a href="{% if property|length > 8 and property[8] %}{{ property[8] }}{% else %}https://www.google.com/maps/search/?api=1&query={{ property[2] | urlencode }}{% endif %}" target="_blank" style="text-decoration: none; color: inherit;">
+                        <span>📍 {{ property[2] }}</span>
+                    </a>
+                </div>
+                <h3>{{ property[1] }}</h3>
+                <p class="description">{{ property[4][:100] }}...</p>
+                <div class="card-footer" style="display: flex; gap: 10px;">
+                    <a href="{{ url_for('details', id=property[0]) }}" class="btn-outline" style="flex: 1;">View
+                        Details</a>
+                    <a href="{{ url_for('save_property', property_id=property[0]) }}"
+                        class="btn-outline btn-heart {% if property[8] %}is-saved{% endif %}" style="flex: 0 0 auto;"
+                        title="Save Property">❤️</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    .hero {
+        background-image: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url('https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80');
+        height: 600px;
+        background-size: cover;
+        background-position: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        text-align: center;
+        margin-bottom: 40px;
+        position: relative;
+    }
+
+    .hero-content {
+        width: 100%;
+        max-width: 800px;
+        padding: 0 20px;
+        z-index: 2;
+    }
+
+    .hero h1 {
+        font-size: 3.5rem;
+        margin-bottom: 20px;
+        color: white;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+    }
+
+    .hero p {
+        font-size: 1.25rem;
+        margin-bottom: 40px;
+        color: #f1f5f9;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        font-weight: 500;
+    }
+
+    /* Modern Search Bar Styles */
+    .search-container {
+        background: rgba(255, 255, 255, 0.95);
+        padding: 10px;
+        border-radius: 16px;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        max-width: 700px;
+        margin: 0 auto;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .search-form {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .input-group {
+        flex: 1;
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .search-icon {
+        position: absolute;
+        left: 16px;
+        font-size: 1.2rem;
+        color: #94a3b8;
+        pointer-events: none;
+    }
+
+    .search-input {
+        width: 100%;
+        padding: 16px 16px 16px 48px;
+        /* Left padding for icon */
+        border: 2px solid transparent;
+        border-radius: 12px;
+        font-size: 1rem;
+        color: #1e293b;
+        background: #f8fafc;
+        transition: all 0.3s ease;
+        outline: none;
+    }
+
+    .search-input:focus {
+        background: white;
+        border-color: #3b82f6;
+        /* Primary color */
+        box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+    }
+
+    .search-input::placeholder {
+        color: #94a3b8;
+    }
+
+    .search-btn {
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+        color: white;
+        border: none;
+        padding: 16px 32px;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2);
+        white-space: nowrap;
+    }
+
+    .search-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.3);
+        background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+    }
+
+    .search-btn:active {
+        transform: translateY(0);
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 640px) {
+        .hero h1 {
+            font-size: 2.5rem;
+        }
+
+        .search-form {
+            flex-direction: column;
+        }
+
+        .search-btn {
+            width: 100%;
+        }
+
+        .search-container {
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.98);
+        }
+    }
+
+
+
+    .property-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 30px;
+    }
+
+    .property-card {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        transition: transform 0.2s;
+    }
+
+    .property-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .card-image {
+        height: 200px;
+        position: relative;
+    }
+
+    .card-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .price-tag {
+        position: absolute;
+        bottom: 10px;
+        right: 10px;
+        background: rgba(0, 0, 0, 0.8);
+        color: white;
+        padding: 5px 10px;
+        border-radius: 4px;
+        font-weight: bold;
+    }
+
+    .card-content {
+        padding: 20px;
+    }
+
+    .card-location {
+        color: #64748b;
+        font-size: 0.9rem;
+        margin-bottom: 10px;
+    }
+
+    .card-content h3 {
+        margin: 0 0 10px 0;
+        font-size: 1.2rem;
+    }
+
+    .description {
+        color: #4b5563;
+        font-size: 0.95rem;
+        line-height: 1.5;
+        margin-bottom: 20px;
+    }
+
+    .btn-outline {
+        display: inline-block;
+        padding: 10px 16px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        text-decoration: none;
+        color: #1e293b;
+        font-weight: 600;
+        text-align: center;
+        transition: all 0.3s ease;
+        background: #f8fafc;
+        /* Dark white */
+        font-size: 0.9rem;
+    }
+
+    .btn-outline:hover {
+        background-color: #f1f5f9;
+        border-color: #cbd5e1;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-heart {
+        font-size: 1.1rem;
+        padding: 8px 12px !important;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-heart.is-saved {
+        background: #fef2f2;
+        border-color: #fecaca;
+        filter: none;
+        /* Ensure emoji color isn't filtered if any */
+    }
+
+    .btn-heart.is-saved::after {
+        content: "";
+        /* Can be used for extra styling */
+    }
+</style>
+{% endblock %}

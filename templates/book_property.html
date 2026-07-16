@@ -1,0 +1,314 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container" style="padding: 40px 20px;">
+    <div class="booking-card">
+        <!-- Left Side: Property Preview -->
+        <div class="property-preview">
+            <div class="preview-image">
+                {% if property[5] %}
+                <img src="{{ url_for('static', filename='uploads/' + property[5]) }}" alt="{{ property[1] }}">
+                {% elif property[6] == 'Commercial' %}
+                <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Commercial">
+                {% elif property[6] == 'Land' %}
+                <img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Land">
+                {% else %}
+                <img src="https://images.unsplash.com/photo-1564013799919-ab600027ffc6?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Property">
+                {% endif %}
+                <div class="price-overlay">₹{{ "{:,}".format(property[3] if property[3] is not none else 0) }}</div>
+            </div>
+            <div class="preview-info">
+                <h3>{{ property[1] }}</h3>
+                <p class="preview-location">📍 {{ property[2] }}</p>
+                {% if property[6] %}
+                <span class="type-badge">{{ property[6] }}</span>
+                {% endif %}
+                <div class="preview-description">
+                    <p>{{ property[4][:120] }}{% if property[4]|length > 120 %}...{% endif %}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side: Booking Form -->
+        <div class="booking-form-section">
+            <div class="form-header">
+                <h2>Confirm Booking Request</h2>
+                <p>Please review and confirm your contact details below. These details will be sent to the agent/admin for approval.</p>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('book_property', property_id=property[0]) }}" class="styled-booking-form">
+                <div class="form-group">
+                    <label for="user_full_name">Your Full Name</label>
+                    <input type="text" id="user_full_name" name="user_full_name" value="{{ user.full_name or '' }}" required placeholder="e.g. John Doe">
+                </div>
+
+                <div class="form-group">
+                    <label for="email_id">Email ID</label>
+                    <input type="email" id="email_id" name="email_id" value="{{ user.email or '' }}" required placeholder="e.g. john@example.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="phone_number">Phone Number</label>
+                    <input type="tel" id="phone_number" name="phone_number" value="{{ user.phone or '' }}" required placeholder="e.g. +91 9876543210">
+                </div>
+
+                <div class="form-group row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div>
+                        <label>Property Name</label>
+                        <input type="text" value="{{ property[1] }}" readonly class="readonly-input">
+                    </div>
+                    <div>
+                        <label>Property ID</label>
+                        <input type="text" value="#{{ property[0] }}" readonly class="readonly-input">
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <a href="{{ url_for('details', id=property[0]) }}" class="btn-cancel">Cancel</a>
+                    <button type="submit" class="btn-confirm">Confirm & Request Booking</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .booking-card {
+        display: grid;
+        grid-template-columns: 1.2fr 1.8fr;
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+        max-width: 950px;
+        margin: 0 auto;
+        border: 1px solid #f1f5f9;
+    }
+
+    /* Property Preview */
+    .property-preview {
+        background: #f8fafc;
+        border-right: 1px solid #f1f5f9;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .preview-image {
+        position: relative;
+        height: 250px;
+        overflow: hidden;
+    }
+
+    .preview-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .price-overlay {
+        position: absolute;
+        bottom: 15px;
+        left: 15px;
+        background: rgba(15, 23, 42, 0.85);
+        backdrop-filter: blur(4px);
+        color: white;
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 1.1rem;
+    }
+
+    .preview-info {
+        padding: 25px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .preview-info h3 {
+        margin: 0 0 8px 0;
+        color: #0f172a;
+        font-size: 1.3rem;
+        font-weight: 700;
+    }
+
+    .preview-location {
+        margin: 0 0 15px 0;
+        color: #64748b;
+        font-size: 0.95rem;
+    }
+
+    .type-badge {
+        display: inline-block;
+        background: #eff6ff;
+        color: #2563eb;
+        padding: 4px 12px;
+        border-radius: 50px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        align-self: flex-start;
+        margin-bottom: 20px;
+    }
+
+    .preview-description {
+        color: #475569;
+        font-size: 0.9rem;
+        line-height: 1.6;
+        margin-top: auto;
+    }
+
+    /* Booking Form */
+    .booking-form-section {
+        padding: 40px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .form-header {
+        margin-bottom: 30px;
+    }
+
+    .form-header h2 {
+        margin: 0 0 8px 0;
+        color: #0f172a;
+        font-size: 1.8rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+    }
+
+    .form-header p {
+        margin: 0;
+        color: #64748b;
+        font-size: 0.95rem;
+        line-height: 1.5;
+    }
+
+    .styled-booking-form {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .styled-booking-form .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .styled-booking-form label {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #334155;
+    }
+
+    .styled-booking-form input {
+        padding: 12px 16px;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 0.95rem;
+        transition: all 0.2s;
+        background: #fff;
+        color: #1e293b;
+        outline: none;
+    }
+
+    .styled-booking-form input:focus {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+    }
+
+    .styled-booking-form input.readonly-input {
+        background: #f8fafc;
+        border-color: #e2e8f0;
+        color: #64748b;
+        cursor: not-allowed;
+    }
+
+    .action-buttons {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 15px;
+        margin-top: 10px;
+    }
+
+    .btn-cancel {
+        padding: 12px 24px;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 10px;
+        text-decoration: none;
+        color: #475569;
+        font-weight: 600;
+        font-size: 0.95rem;
+        transition: all 0.2s;
+        text-align: center;
+    }
+
+    .btn-cancel:hover {
+        background: #f1f5f9;
+        color: #0f172a;
+        border-color: #94a3b8;
+    }
+
+    .btn-confirm {
+        padding: 13px 28px;
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2);
+    }
+
+    .btn-confirm:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.3);
+    }
+
+    .flash-messages {
+        margin-bottom: 20px;
+    }
+
+    .alert {
+        padding: 12px 16px;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        margin-bottom: 10px;
+    }
+
+    .alert-success {
+        background: #dcfce7;
+        color: #166534;
+        border: 1px solid #bbf7d0;
+    }
+
+    .alert-danger {
+        background: #fee2e2;
+        color: #991b1b;
+        border: 1px solid #fecaca;
+    }
+
+    @media (max-width: 768px) {
+        .booking-card {
+            grid-template-columns: 1fr;
+        }
+        .property-preview {
+            border-right: none;
+            border-bottom: 1px solid #f1f5f9;
+        }
+    }
+</style>
+{% endblock %}

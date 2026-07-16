@@ -1,0 +1,287 @@
+{% extends "base.html" %}
+
+{% block navbar %}
+<!-- Hiding default navbar for dashboard style -->
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <span class="logo-icon">🏠</span>
+            <span class="logo-text">Admin Panel</span>
+        </div>
+
+        <nav class="sidebar-menu">
+            <a href="{{ url_for('dashboard') }}" class="menu-item active">
+                <span class="icon">📊</span> My Properties
+            </a>
+            <a href="{{ url_for('admin_bookings') }}" class="menu-item">
+                <span class="icon">📅</span> Booking Requests
+            </a>
+            <a href="{{ url_for('admin_messages') }}" class="menu-item">
+                <span class="icon">✉️</span> User Messages
+            </a>
+            <a href="{{ url_for('index') }}" class="menu-item">
+                <span class="icon">🏢</span> View Site
+            </a>
+        </nav>
+
+        <a href="{{ url_for('logout') }}" class="menu-item logout">
+            <span class="icon">🚪</span> Logout
+        </a>
+    </div>
+
+    <div class="main-content">
+        <header class="top-header">
+            <h1>Admin Dashboard</h1>
+            <div class="header-actions">
+                <a href="{{ url_for('add_property') }}" class="btn-sm"
+                    style="background-color: #2563eb; color: white; text-decoration: none; padding: 10px 18px; border-radius: 8px; font-weight: 600; font-size: 0.95rem;">+
+                    Add New Property</a>
+                <div class="user-profile-icon">
+                    <span>{{ user.username[0].upper() }}</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="dashboard-grid" style="display: block;">
+            <div class="card listings-card">
+                <div class="card-header">
+                    <h3>My Listed Properties</h3>
+                </div>
+                <div class="card-body">
+                    <div class="property-table-container">
+                        <table class="property-table">
+                            <thead>
+                                <tr>
+                                    <th>Image</th>
+                                    <th>Title</th>
+                                    <th>Location</th>
+                                    <th>Price</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for property in properties %}
+                                <tr>
+                                    <td>
+                                        {% if property[5] %}
+                                        <img src="{{ url_for('static', filename='uploads/' + property[5]) }}"
+                                            alt="Property"
+                                            style="width: 60px; height: 45px; object-fit: cover; border-radius: 4px;">
+                                        {% else %}
+                                        <img src="https://images.unsplash.com/photo-1568605114967?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=200&q=80"
+                                            style="width: 60px; height: 45px; object-fit: cover; border-radius: 4px;">
+                                        {% endif %}
+                                    </td>
+                                    <td><strong>{{ property[1] }}</strong></td>
+                                    <td>{{ property[2] }}</td>
+                                    <td>₹{{ "{:,}".format(property[3]) }}</td>
+                                    <td>
+                                        <div class="action-btn-group">
+                                            <a href="{{ url_for('details', id=property[0]) }}"
+                                                class="btn-action view">View</a>
+                                            <a href="{{ url_for('edit_property', id=property[0]) }}"
+                                                class="btn-action edit">Edit</a>
+                                            <a href="{{ url_for('delete_property', id=property[0]) }}"
+                                                class="btn-action delete"
+                                                onclick="return confirm('Delete this property?')">Delete</a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="5" style="text-align: center; padding: 20px; color: #64748b;">You
+                                        haven't listed any properties yet.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    :root {
+        --sidebar-bg: #1e293b;
+        --sidebar-text: #ffffff;
+        --bg-color: #f8fafc;
+        --card-bg: #ffffff;
+    }
+
+    body {
+        margin: 0;
+        background-color: var(--bg-color);
+        font-family: 'Inter', sans-serif;
+    }
+
+    .dashboard-wrapper {
+        display: flex;
+        min-height: 100vh;
+    }
+
+    .sidebar {
+        width: 250px;
+        background-color: var(--sidebar-bg);
+        color: var(--sidebar-text);
+        display: flex;
+        flex-direction: column;
+        padding: 20px;
+        flex-shrink: 0;
+    }
+
+    .sidebar-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 40px;
+        font-size: 1.2rem;
+        font-weight: 700;
+    }
+
+    .sidebar-menu {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        flex: 1;
+    }
+
+    .menu-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 15px;
+        color: rgba(255, 255, 255, 0.7);
+        text-decoration: none;
+        border-radius: 8px;
+        transition: all 0.2s;
+    }
+
+    .menu-item:hover,
+    .menu-item.active {
+        background-color: rgba(255, 255, 255, 0.1);
+        color: white;
+    }
+
+    .menu-item.logout {
+        margin-top: auto;
+        color: #ffa5a5;
+    }
+
+    .main-content {
+        flex: 1;
+        padding: 30px;
+        overflow-y: auto;
+    }
+
+    .top-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+
+    .top-header h1 {
+        margin: 0;
+        font-size: 1.8rem;
+        color: #1f2937;
+    }
+
+    .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .user-profile-icon {
+        width: 35px;
+        height: 35px;
+        background-color: #2563eb;
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+    }
+
+    .card {
+        background: var(--card-bg);
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        border-bottom: 1px solid #f3f4f6;
+        padding-bottom: 10px;
+    }
+
+    .card-header h3 {
+        margin: 0;
+        font-size: 1.1rem;
+        color: #374151;
+    }
+
+    .property-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .property-table th,
+    .property-table td {
+        padding: 15px;
+        text-align: left;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .property-table th {
+        color: #64748b;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .property-table td {
+        color: #334155;
+        vertical-align: middle;
+    }
+
+    .action-btn-group {
+        display: flex;
+        gap: 8px;
+    }
+
+    .btn-action {
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .btn-action.view {
+        background: #eff6ff;
+        color: #2563eb;
+    }
+
+    .btn-action.edit {
+        background: #f8fafc;
+        color: #475569;
+        border: 1px solid #e2e8f0;
+    }
+
+    .btn-action.delete {
+        background: #fef2f2;
+        color: #ef4444;
+    }
+</style>
+{% endblock %}
